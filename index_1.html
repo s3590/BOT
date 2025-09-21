@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم بوت التداول</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #28a745;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #dc3545;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.running {
+            background: #28a745;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .settings-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .settings-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .settings-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        .settings-card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item:hover {
+            background: #e9ecef;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #007bff;
+        }
+
+        .checkbox-item label {
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .save-btn {
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .telegram-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #0088cc;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .telegram-link:hover {
+            color: #006699;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 لوحة تحكم بوت التداول</h1>
+            <p>تحكم في بوت إشارات التداول من خلال واجهة الويب أو التليجرام</p>
+        </div>
+
+        <div class="main-content">
+            <div id="alertContainer"></div>
+
+            <div class="status-card">
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <h3 id="statusText">جاري التحقق من الحالة...</h3>
+                </div>
+                <p id="statusDetails">يتم تحميل معلومات البوت...</p>
+                <a href="https://t.me/alnusiry100_bot" target="_blank" class="telegram-link">
+                    📱 فتح البوت في التليجرام
+                </a>
+            </div>
+
+            <div class="control-buttons">
+                <button class="btn btn-success" id="startBtn" onclick="startBot()">
+                    <span id="startBtnText">▶️ تشغيل البوت</span>
+                </button>
+                <button class="btn btn-danger" id="stopBtn" onclick="stopBot()">
+                    <span id="stopBtnText">⏹️ إيقاف البوت</span>
+                </button>
+                <button class="btn btn-primary" onclick="refreshStatus()">
+                    🔄 تحديث الحالة
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-card">
+                    <h3>🔗 اختيار أزواج العملات</h3>
+                    <div class="checkbox-group" id="pairsContainer">
+                        <div class="loading"></div>
+                    </div>
+                    <button class="btn btn-primary save-btn" onclick="savePairs()">
+                        💾 حفظ الأزواج المختارة
+                    </button>
+                </div>
+
+                <div class="settings-card">
+                    <h3>⏰ اختيار الفريمات الزمنية</h3>
+                    <div class="checkbox-group" id="timeframesContainer">
+                        <div class="loading"></div>
+                    </div>
+                    <button class="btn btn-primary save-btn" onclick="saveTimeframes()">
+                        💾 حفظ الفريمات المختارة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // متغيرات عامة
+        let botStatus = {
+            running: false,
+            process_running: false,
+            selected_pairs: [],
+            selected_timeframes: [],
+            chat_id: null
+        };
+
+        // دوال المساعدة
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        function setButtonLoading(buttonId, loading = true) {
+            const button = document.getElementById(buttonId);
+            const textSpan = document.getElementById(buttonId + 'Text');
+            
+            if (loading) {
+                button.disabled = true;
+                textSpan.innerHTML = '<span class="loading"></span> جاري التحميل...';
+            } else {
+                button.disabled = false;
+                if (buttonId === 'startBtn') {
+                    textSpan.textContent = '▶️ تشغيل البوت';
+                } else if (buttonId === 'stopBtn') {
+                    textSpan.textContent = '⏹️ إيقاف البوت';
+                }
+            }
+        }
+
+        // دوال API
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(`/api/bot${endpoint}`, options);
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.error || 'حدث خطأ غير معروف');
+                }
+                
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // دوال التحكم في البوت
+        async function startBot() {
+            setButtonLoading('startBtn', true);
+            try {
+                const result = await apiCall('/start', 'POST');
+                showAlert(result.message, 'success');
+                await refreshStatus();
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            } finally {
+                setButtonLoading('startBtn', false);
+            }
+        }
+
+        async function stopBot() {
+            setButtonLoading('stopBtn', true);
+            try {
+                const result = await apiCall('/stop', 'POST');
+                showAlert(result.message, 'success');
+                await refreshStatus();
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            } finally {
+                setButtonLoading('stopBtn', false);
+            }
+        }
+
+        async function refreshStatus() {
+            try {
+                const result = await apiCall('/status');
+                botStatus = result.data;
+                updateStatusDisplay();
+            } catch (error) {
+                showAlert('خطأ في تحديث الحالة: ' + error.message, 'danger');
+            }
+        }
+
+        function updateStatusDisplay() {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const statusDetails = document.getElementById('statusDetails');
+
+            if (botStatus.running && botStatus.process_running) {
+                statusDot.classList.add('running');
+                statusText.textContent = '✅ البوت يعمل';
+                statusDetails.textContent = `الأزواج المختارة: ${botStatus.selected_pairs.length} | الفريمات المختارة: ${botStatus.selected_timeframes.length}`;
+            } else if (botStatus.running && !botStatus.process_running) {
+                statusDot.classList.remove('running');
+                statusText.textContent = '⚠️ البوت مُعد للتشغيل لكن العملية متوقفة';
+                statusDetails.textContent = 'قد تحتاج لإعادة تشغيل البوت';
+            } else {
+                statusDot.classList.remove('running');
+                statusText.textContent = '❌ البوت متوقف';
+                statusDetails.textContent = 'اضغط على تشغيل البوت لبدء المراقبة';
+            }
+        }
+
+        // دوال الأزواج والفريمات
+        async function loadPairs() {
+            try {
+                const result = await apiCall('/pairs');
+                const container = document.getElementById('pairsContainer');
+                container.innerHTML = '';
+
+                result.data.available_pairs.forEach(pair => {
+                    const isSelected = result.data.selected_pairs.includes(pair);
+                    const checkboxItem = document.createElement('div');
+                    checkboxItem.className = 'checkbox-item';
+                    checkboxItem.innerHTML = `
+                        <input type="checkbox" id="pair_${pair.replace('/', '_')}" ${isSelected ? 'checked' : ''}>
+                        <label for="pair_${pair.replace('/', '_')}">${pair}</label>
+                    `;
+                    container.appendChild(checkboxItem);
+                });
+            } catch (error) {
+                showAlert('خطأ في تحميل الأزواج: ' + error.message, 'danger');
+            }
+        }
+
+        async function loadTimeframes() {
+            try {
+                const result = await apiCall('/timeframes');
+                const container = document.getElementById('timeframesContainer');
+                container.innerHTML = '';
+
+                const timeframeNames = {
+                    '1min': '1 دقيقة',
+                    '5min': '5 دقائق',
+                    '15min': '15 دقيقة'
+                };
+
+                result.data.available_timeframes.forEach(tf => {
+                    const isSelected = result.data.selected_timeframes.includes(tf);
+                    const checkboxItem = document.createElement('div');
+                    checkboxItem.className = 'checkbox-item';
+                    checkboxItem.innerHTML = `
+                        <input type="checkbox" id="tf_${tf}" ${isSelected ? 'checked' : ''}>
+                        <label for="tf_${tf}">${timeframeNames[tf] || tf}</label>
+                    `;
+                    container.appendChild(checkboxItem);
+                });
+            } catch (error) {
+                showAlert('خطأ في تحميل الفريمات: ' + error.message, 'danger');
+            }
+        }
+
+        async function savePairs() {
+            try {
+                const selectedPairs = [];
+                const checkboxes = document.querySelectorAll('#pairsContainer input[type="checkbox"]:checked');
+                
+                checkboxes.forEach(checkbox => {
+                    const pair = checkbox.id.replace('pair_', '').replace('_', '/');
+                    selectedPairs.push(pair);
+                });
+
+                const result = await apiCall('/pairs', 'POST', { selected_pairs: selectedPairs });
+                showAlert(result.message, 'success');
+                await refreshStatus();
+            } catch (error) {
+                showAlert('خطأ في حفظ الأزواج: ' + error.message, 'danger');
+            }
+        }
+
+        async function saveTimeframes() {
+            try {
+                const selectedTimeframes = [];
+                const checkboxes = document.querySelectorAll('#timeframesContainer input[type="checkbox"]:checked');
+                
+                checkboxes.forEach(checkbox => {
+                    const tf = checkbox.id.replace('tf_', '');
+                    selectedTimeframes.push(tf);
+                });
+
+                const result = await apiCall('/timeframes', 'POST', { selected_timeframes: selectedTimeframes });
+                showAlert(result.message, 'success');
+                await refreshStatus();
+            } catch (error) {
+                showAlert('خطأ في حفظ الفريمات: ' + error.message, 'danger');
+            }
+        }
+
+        // تهيئة الصفحة
+        async function initializePage() {
+            await refreshStatus();
+            await loadPairs();
+            await loadTimeframes();
+            
+            // تحديث الحالة كل 30 ثانية
+            setInterval(refreshStatus, 30000);
+        }
+
+        // تشغيل التهيئة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
